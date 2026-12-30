@@ -1,0 +1,453 @@
+{
+  "product": "hovercraft",
+  "version": "0.60.0",
+  "global": "Hovercraft",
+  "prefix": "hovercraft",
+  "css": "hc",
+  "attributes": {
+    "tip": "data-hovercraft-tip",
+    "template": "data-hovercraft-tip-template",
+    "record": "data-hovercraft-tip-record",
+    "reason": "data-hovercraft-tip-reason",
+    "pin": "data-hovercraft-tip-pin",
+    "id": "data-hovercraft-tip-id",
+    "kind": "data-hovercraft-tip-kind",
+    "placement": "data-hovercraft-tip-placement",
+    "preset": "data-hovercraft-tip-preset",
+    "arrow": "data-hovercraft-tip-arrow",
+    "class": "data-hovercraft-tip-class",
+    "open": "data-hovercraft-tip-open",
+    "anchor": "data-hovercraft-tip-anchor",
+    "part": "data-hovercraft-tip-part",
+    "pins": "data-hovercraft-tip-pins",
+    "more": "data-hovercraft-tip-more",
+    "more_template": "data-hovercraft-tip-more-template",
+    "more_on": "data-hovercraft-tip-more-on",
+    "more_cue": "data-hovercraft-tip-more-cue"
+  },
+  "host": {
+    "attribute": "data-hovercraft-host"
+  },
+  "kind": {
+    "default": "element",
+    "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$"
+  },
+  "placement": {
+    "default": "auto",
+    "values": [
+      "auto",
+      "top",
+      "bottom",
+      "left",
+      "right"
+    ]
+  },
+  "class": {
+    "pattern": "^-?[_a-zA-Z][_a-zA-Z0-9-]*$"
+  },
+  "anchor": {
+    "default": "item",
+    "values": [
+      "item",
+      "content"
+    ]
+  },
+  "more": {
+    "on": {
+      "values": [
+        "pin",
+        "hover"
+      ],
+      "default": "pin"
+    },
+    "cue": {
+      "values": [
+        "icon",
+        "none"
+      ],
+      "default": "icon"
+    }
+  },
+  "presets": [
+    "dense",
+    "editorial",
+    "lively",
+    "modern",
+    "sober"
+  ],
+  "presets_none": "none",
+  "presets_fields": {
+    "formats": [
+      1
+    ],
+    "name_pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$",
+    "colour_pattern": "^#[0-9A-Fa-f]{6}$",
+    "fields": {
+      "format": {
+        "type": "integer",
+        "required": true,
+        "table": false,
+        "about": "The file's version; a change that renames or drops a field is a new format. A reader that does not know the format uses no preset and says so once."
+      },
+      "name": {
+        "type": "name",
+        "required": true,
+        "table": false,
+        "about": "Lower-case words joined with _; equal to the file name without .json."
+      },
+      "label": {
+        "type": "text",
+        "required": true,
+        "table": false,
+        "max_length": 40,
+        "about": "A person's name for it."
+      },
+      "about": {
+        "type": "text",
+        "required": true,
+        "table": false,
+        "max_length": 140,
+        "about": "One sentence: what it is for."
+      },
+      "radius": {
+        "type": "number",
+        "required": true,
+        "min": 0,
+        "max": 16,
+        "maps_to": "radius",
+        "about": "The corner in px. 16 at most: a pill clips a two-line tip's text at the corners."
+      },
+      "font": {
+        "type": "font",
+        "required": false,
+        "pattern": "^[A-Za-z0-9 ,.'\"-]+$",
+        "maps_to": "font",
+        "about": "A CSS font-family stack of system and generic families; no web font is loaded. Left out: the page's body font."
+      },
+      "size": {
+        "type": "number",
+        "required": false,
+        "min": 0.95,
+        "max": 1.15,
+        "default": 1,
+        "maps_to": "size",
+        "about": "A multiplier of the page's label size, never below 12 px."
+      },
+      "delay": {
+        "type": "integer",
+        "required": false,
+        "min": 0,
+        "max": 800,
+        "default": 300,
+        "maps_to": "delay",
+        "about": "Milliseconds a pointer or focus rests before a hint shows. A disabled item's reason stays immediate."
+      },
+      "light": {
+        "type": "mode",
+        "required": true,
+        "about": "The colours and shadow when the item's mode is light."
+      },
+      "dark": {
+        "type": "mode",
+        "required": true,
+        "about": "The colours and shadow when the item's mode is dark."
+      },
+      "arrow": {
+        "type": "boolean",
+        "required": false,
+        "default": true,
+        "maps_to": "arrow",
+        "about": "Whether a tip in this look has an arrow (a card-style look may turn it off). Left out: on. A true here changes nothing; a false turns it off for the items the preset dresses, even where the page asks for an arrow."
+      },
+      "gap": {
+        "type": "integer",
+        "required": false,
+        "min": 0,
+        "max": 24,
+        "default": 6,
+        "maps_to": "gap",
+        "about": "Px between item and tip; with an arrow, five px more for its point."
+      },
+      "max_width": {
+        "type": "integer",
+        "required": false,
+        "min": 160,
+        "max": 640,
+        "default": 320,
+        "maps_to": "max-width",
+        "about": "Maximum width of a hint in px; still capped at the window less sixteen px."
+      },
+      "pin_width": {
+        "type": "integer",
+        "required": false,
+        "min": 240,
+        "max": 720,
+        "default": 420,
+        "maps_to": "pin-width",
+        "about": "Maximum width of a pinned tip in px (and the fixed width of a tip with a host slot or row group); capped at the window less sixteen px."
+      },
+      "motion": {
+        "type": "enum",
+        "required": false,
+        "values": [
+          "fade",
+          "slide",
+          "none"
+        ],
+        "maps_to": "motion",
+        "about": "How a tip enters: fade, slide (four px from its side while fading), or none. Left out keeps each build's own default."
+      }
+    },
+    "mode_keys": {
+      "bg": {
+        "type": "colour",
+        "required": true,
+        "maps_to": "bg",
+        "about": "The fill; opaque #rrggbb so it can be checked alone."
+      },
+      "ink": {
+        "type": "colour",
+        "required": true,
+        "maps_to": "ink",
+        "about": "The words."
+      },
+      "line": {
+        "type": "colour",
+        "required": true,
+        "maps_to": "line",
+        "about": "The border of a pinned tip."
+      },
+      "code_bg": {
+        "type": "colour",
+        "required": false,
+        "maps_to": "code_bg",
+        "about": "Behind code. Left out: the ink at 12% over the fill."
+      },
+      "shadow": {
+        "type": "shadow",
+        "required": false,
+        "max_layers": 3,
+        "pattern": "^[A-Za-z0-9 ,.()#%_-]+$",
+        "forbidden": [
+          "inset",
+          "url("
+        ],
+        "maps_to": "shadow",
+        "about": "A box-shadow, or none. Left out in dark: light's."
+      }
+    },
+    "contrast": {
+      "quiet_share": 0.78,
+      "code_share": 0.12,
+      "pairs": [
+        {
+          "pair": "ink/bg",
+          "needs": 4.5,
+          "about": "The tip's words."
+        },
+        {
+          "pair": "quiet/bg",
+          "needs": 4.5,
+          "about": "Field labels: the ink mixed 78% over the fill."
+        },
+        {
+          "pair": "ink/code_bg",
+          "needs": 4.5,
+          "about": "Code in a tip; with no code_bg, the ink at 12% over the fill."
+        },
+        {
+          "pair": "line/bg",
+          "needs": 3,
+          "about": "The pinned tip's border, a non-text mark."
+        }
+      ]
+    }
+  },
+  "refused": [
+    "a[href]",
+    "button[type=\"submit\"]",
+    "button[type=\"reset\"]",
+    "input",
+    "select",
+    "textarea",
+    "summary",
+    "label",
+    "[contenteditable]:not([contenteditable=\"false\"])"
+  ],
+  "events": {
+    "tip": {
+      "name": "hovercraft:tip",
+      "fields": {
+        "state": {
+          "type": "enum",
+          "values": [
+            "pinned",
+            "closed",
+            "updated"
+          ],
+          "about": "What happened to the element's tip: pinned, closed, or updated (a pinned tip was drawn again because its content changed, by \"data\", at most once per animation frame; the tip stays pinned)."
+        },
+        "id": {
+          "type": "id",
+          "about": "The element's data-<prefix>-tip-id, else its id, as text."
+        },
+        "kind": {
+          "type": "string",
+          "about": "The element's data-<prefix>-tip-kind, else the default kind."
+        },
+        "ids": {
+          "type": "json",
+          "about": "The ids pinned after this event, oldest first: [id] after a pin and [] after a close while the page keeps one pin (the default), up to ten when data-<prefix>-tip-pins says so. The pin a \"closed\" event closes is not in the list."
+        },
+        "reason": {
+          "type": "enum",
+          "values": [
+            "select",
+            "escape",
+            "button",
+            "outside",
+            "replaced",
+            "gone",
+            "below",
+            "host",
+            "redraw"
+          ],
+          "about": "Why it closed: the same element again, Escape, the close button, a click away, another pin took its place (the oldest, when the page keeps several), the element left the page, a layer around it closed (not sent by this build), a host command closed it, or the tip was drawn again with another set of host slots (\"redraw\", by \"data\": a \"pinned\" follows at once); null on a pin."
+        },
+        "text": {
+          "type": "string",
+          "about": "The tip's plain words, cut at 200 characters with an ellipsis added."
+        },
+        "by": {
+          "type": "enum",
+          "values": [
+            "reader",
+            "data",
+            "host"
+          ],
+          "about": "Who caused it: \"reader\" (also for a pin a window resize below 600 px closed as \"replaced\"); \"data\" for a \"gone\" close when the element left the page, and for a \"replaced\" close when the page came under 600 px with no resize (a scroll bar that came); \"host\" when a host command pinned or closed the tip."
+        },
+        "from": {
+          "type": "id",
+          "about": "The id pinned before this step, or null. With several pins: the id this pin replaced, when it is the same part's, else null."
+        },
+        "via": {
+          "type": "enum",
+          "values": [
+            "click",
+            "key",
+            "command"
+          ],
+          "about": "How it was done: \"click\" or \"key\" by the reader, \"command\" by a host command; null when by is \"data\", and for a \"replaced\" close that a window narrowed below 600 px made (a phone keeps one sheet)."
+        },
+        "slots": {
+          "type": "json",
+          "about": "The ids of the host slots in this tip, as text, in the order drawn: [] when the tip has none. A host binds into [data-<prefix>-host=\"<id>\"] on \"pinned\" and unbinds on \"closed\", which names the slots the tip had (so a redraw that changes the set sends \"closed\" with the old slots, then \"pinned\" with the new)."
+        }
+      }
+    },
+    "copy": {
+      "name": "hovercraft:copy",
+      "fields": {
+        "id": {
+          "type": "id",
+          "about": "The element whose tip holds the code."
+        },
+        "kind": {
+          "type": "string",
+          "about": "As in the tip event."
+        },
+        "field": {
+          "type": "string",
+          "about": "The record field the code came from."
+        },
+        "block": {
+          "type": "integer",
+          "about": "The code block's place among the tip's code blocks, from 0."
+        },
+        "ok": {
+          "type": "boolean",
+          "about": "true when the browser let the copy happen."
+        },
+        "by": {
+          "type": "enum",
+          "values": [
+            "reader"
+          ],
+          "about": "Always \"reader\"."
+        },
+        "via": {
+          "type": "enum",
+          "values": [
+            "click",
+            "key"
+          ],
+          "about": "How Copy was pressed."
+        }
+      }
+    },
+    "hint": {
+      "name": "hovercraft:hint",
+      "fields": {
+        "state": {
+          "type": "enum",
+          "values": [
+            "shown",
+            "hidden"
+          ],
+          "about": "What happened to the element's hint: it opened (shown) or closed (hidden). A live redraw of an open hint sends nothing."
+        },
+        "id": {
+          "type": "id",
+          "about": "The element's data-<prefix>-tip-id, else its id, as text; null when it has none."
+        },
+        "kind": {
+          "type": "string",
+          "about": "The element's data-<prefix>-tip-kind, else the default kind."
+        },
+        "text": {
+          "type": "string",
+          "about": "The hint's plain words, cut at 200 characters with an ellipsis added."
+        },
+        "by": {
+          "type": "enum",
+          "values": [
+            "reader",
+            "host",
+            "data"
+          ],
+          "about": "Who caused it: \"reader\" (pointer, focus or tap), \"host\" when a host command showed or hid it, \"data\" when the element went."
+        },
+        "via": {
+          "type": "enum",
+          "values": [
+            "pointer",
+            "focus",
+            "tap",
+            "key",
+            "command"
+          ],
+          "about": "How it was done: \"pointer\", \"focus\", \"tap\" or \"key\" by the reader, \"command\" by a host command; null when by is \"data\"."
+        },
+        "from": {
+          "type": "id",
+          "about": "On shown: the id of the hint it replaced, or null. On hidden: the id of the hint that closed."
+        },
+        "reason": {
+          "type": "enum",
+          "values": [
+            "leave",
+            "blur",
+            "escape",
+            "outside",
+            "pinned",
+            "replaced",
+            "gone",
+            "host"
+          ],
+          "about": "Why it closed: the pointer left, the focus left, Escape, a tap or click away, the hint became a pin (a \"pinned\" <prefix>:tip follows), another hint opened, the element left the page or was hidden, or a host command closed it; null on shown."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,43 @@
+# hovercraft 0.1.0
+
+First CRAN release.
+
+hovercraft puts a tip on any HTML tag in a Shiny app or a static page (Quarto, R Markdown): plain text, or a named template filled in from one record, such as a table row. Readers can pin a tip to keep it open and open a long form behind a "More" button, and your Shiny server can see what they did and show, hide or change a tip. The hovercraft tip engine is a small JavaScript file and a CSS file that ship with the package: nothing is loaded from the internet.
+
+## Tips on tags
+
+* `tip_on()` puts a tip on a tag. The tip shows when the pointer rests on the tag and when keyboard focus arrives on it, follows the page's light or dark mode, and takes `placement`, `id`, `pin` and `more`. A tag that holds an input (the `div` Shiny puts around one) is handled without a warning.
+
+* `tip_on()` attaches the engine to the page itself, so it works in a Shiny app, an R Markdown or a Quarto page. `use_hovercraft()` sets a preset (`tip_presets()` lists them) and `max_pins` for the whole page.
+
+## Templates
+
+* `tip_define()` and `tip_template()` write a template once; each tag then gives its own `record`. The blocks are `tip_title()`, `tip_text()`, `tip_badge()` (with status colours), `tip_fields()` and `tip_code()` (with a Copy button). Placeholders are checked when a template is made, and a record keeps only the columns its template names.
+
+## Pins and the long form
+
+* A pin button and the `P` key keep a tip open. A tip pinned in an app tells the server through `input$<id>_pin` when you ask with `events = "pin"` (*experimental*). Several pinned tips at once (`max_pins`) are *experimental*.
+
+* `more =` adds a "More" button that grows the same tip to show a longer form, and the `M` key does the same. `tip_more()` (*experimental*) sets when the long form opens and how it looks.
+
+## In a Shiny app
+
+* `tip_output()` draws any Shiny output (a plot, a table, `uiOutput()`) inside a tip while it is open. Controls inside a pinned tip reach the server.
+
+* `tip_show()`, `tip_hide()` and `tip_update()` open, close and change a tip from the server. `when_disabled` (*experimental*) says why a button is switched off, so a switched-off button can still show its reason.
+
+## Tables (experimental)
+
+* `tip_table()` puts tips on the rows, cells and headers of a `DT` or `reactable` table. With `tip_spec(to = "in_place", pin = TRUE)` a pinned row opens as a card under its row and the row stays where it is. Both functions are *experimental* and may change in a later release.
+
+## How tips look
+
+* `tip_presets()` lists the built-in looks. `tip_style()`, `tip_theme()` and `tip_marker()` (all *experimental*) set a tip's own look and mark the words that have a tip. `tip_theme()` warns when words fall below 4.5:1 contrast on their fill, and a tip reads a `bslib` theme's variables when the page has one.
+
+## Accessibility
+
+* A tip is reachable by keyboard: it shows on focus, and a table with `tip_table()` has one tab stop that the arrow keys move through. A button that holds only an icon gets its accessible name from its plain-text tip.
+
+## Try every feature
+
+* `hovercraft_book()` (*experimental*) opens hovercraft book, a Shiny app that shows every feature in parts and sections, with the R code for each.

@@ -1,0 +1,41 @@
+Package: hovercraft
+Title: Interactive, Themeable Tooltips that Pin, Expand and Host
+        Widgets
+Version: 0.1.0
+Authors@R: 
+    person(
+      "Harsh", "Verma",
+      email = "analyticswithharsh@gmail.com",
+      role = c("aut", "cre", "cph"),
+      comment = "Copyright holder of the package and of the bundled hovercraft tip engine"
+    )
+Description: Puts a tooltip on any HTML tag in a 'shiny' app or a 'Quarto' page, and goes
+    well beyond plain text. Tips are templates filled in from a record, such as
+    a table row; readers can pin them open and expand them for more detail. In a
+    'shiny' table, a pinned row opens as a card under the row. Tips can hold
+    buttons, inputs and outputs, and are styled with themes.
+License: MIT + file LICENSE
+Copyright: inst/COPYRIGHTS
+URL: https://insightsurge.github.io/hovercraft/,
+        https://github.com/insightsurge/hovercraft
+BugReports: https://github.com/insightsurge/hovercraft/issues
+Depends: R (>= 4.4.0)
+Imports: checkmate, cli, htmltools, jsonlite, rlang
+Suggests: bslib (>= 0.6.0), callr, chromote, DT, httpuv, later,
+        lifecycle, pkgload, promises, reactable, shiny,
+        shinycssloaders, shinyjs, testthat (>= 3.1.7), withr
+Config/Needs/website: knitr, rmarkdown
+Config/quality-gate/coverage: 70
+Config/launchR/version: 0.0.19
+Config/testthat/edition: 3
+Config/testthat/parallel: true
+Encoding: UTF-8
+Language: en-GB
+Config/roxygen2/version: 8.1.1
+NeedsCompilation: no
+Packaged: 2026-11-30 07:10:37 UTC; harshverma
+Author: Harsh Verma [aut, cre, cph] (Copyright holder of the package and of the
+    bundled hovercraft tip engine)
+Maintainer: Harsh Verma <analyticswithharsh@gmail.com>
+Repository: CRAN
+Date/Publication: 2026-12-30 15:00:14 UTC

@@ -1,0 +1,434 @@
+# Styles. A style is how the tip box looks: a preset (a named look the engine ships), a theme (colours, corner, font)
+# and a class on the box. `style =` takes a preset name, a tip_style() or one part of a style, and one helper turns
+# every accepted form into the one object. R writes what the engine already reads: its preset and class attributes,
+# and CSS variables for a theme. Nothing here edits the engine.
+
+tip_style_abort <- function(message, ..., class = NULL, call, .envir = parent.frame()) {
+  tip_abort(message, class = c(class, "hovercraft_error_style"), ..., call = call, .envir = .envir)
+}
+
+# The preset names the engine ships, from its page contract, and the word that turns an inherited preset off.
+tip_preset_names <- function() unlist(tip_contract()$presets)
+
+tip_preset_none <- function() tip_contract()$presets_none
+
+# A preset: NULL, or one name from tip_presets() or "none". A string that holds `:` or `;` is CSS, which `style` never
+# takes (a user comes from `tags$span(style = )` or reactable's `colDef(style = )`), and says so.
+tip_style_preset <- function(x, arg, call) {
+  if (is.null(x)) {
+    return(NULL)
+  }
+  tip_arg_string(x, arg, call = call)
+  if (grepl("[:;]", x)) {
+    tip_style_abort(
+      c(
+        "{.arg {arg}} is not inline CSS: {.val {x}}.",
+        i = paste0(
+          "It takes nothing ({.code NULL}), a preset name from {.fn tip_presets}, a {.fn tip_style}, ",
+          "or one part of a style such as a {.fn tip_theme}."
+        ),
+        i = paste0(
+          "Use {.fn tip_theme} for colours, the corner and the font, ",
+          "and {.code tip_style(class = )} for your own CSS."
+        )
+      ),
+      class = "hovercraft_error_style_css",
+      call = call
+    )
+  }
+  known <- c(tip_preset_names(), tip_preset_none())
+  if (!x %in% known) {
+    tip_style_abort(
+      c(
+        "{.arg {arg}} is {.val {x}}, which is not a preset.",
+        i = paste0("The presets are ", paste0("{.val ", known, "}", collapse = ", "), ".", tip_near(x, known))
+      ),
+      call = call
+    )
+  }
+  x
+}
+
+# A class for the tip box: NULL (inherit), "" (clear an inherited class) or class names, as a vector or as text with
+# spaces. Each name is checked against the engine's pattern and its reserved prefix, so a bad name stops here and not
+# as a console line in the browser.
+tip_style_class <- function(x, arg, call) {
+  if (is.null(x)) {
+    return(NULL)
+  }
+  tip_arg(
+    checkmate::check_character(x, any.missing = FALSE, min.len = 1L),
+    arg,
+    paste0(
+      "Give class names as a character vector or as text with spaces, {.code \"\"} to clear an inherited class, ",
+      "or {.code NULL}."
+    ),
+    call
+  )
+  tokens <- unique(unlist(strsplit(trimws(x), "[[:space:]]+")))
+  tokens <- tokens[nzchar(tokens)]
+  bad <- tokens[!grepl(tip_rules()$class$pattern, tokens, perl = TRUE)]
+  if (length(bad)) {
+    tip_style_abort(
+      c(
+        "{.arg {arg}} has {.val {bad}}, which {?is/are} not a class name.",
+        i = "A class name has letters, digits, {.val -} and {.val _}, and does not start with a digit."
+      ),
+      call = call
+    )
+  }
+  reserved <- tip_names()$css
+  clash <- tokens[startsWith(tokens, reserved)]
+  if (length(clash)) {
+    tip_style_abort(
+      c(
+        "{.arg {arg}} has {.val {clash}}, which starts with {.val {reserved}}.",
+        i = "The tip's own classes use that start; choose another name."
+      ),
+      call = call
+    )
+  }
+  paste(tokens, collapse = " ")
+}
+
+# The size and motion settings of a tip: the engine's preset fields that a page or a tag may also set. Their names are
+# the arguments of tip_style(); the range or the choices come from the engine's page contract, tip.json.
+tip_size_fields <- c("motion", "gap", "max_width", "pin_width")
+
+tip_size_field <- function(name) tip_contract()$presets_fields$fields[[name]]
+
+# A whole number in the engine's range for `arg` (px): NULL, or the number as an integer. A number outside the range, or
+# with a fraction, is a classed error that names the range.
+tip_style_number <- function(x, arg, call) {
+  if (is.null(x)) {
+    return(NULL)
+  }
+  field <- tip_size_field(arg)
+  tip_arg(
+    checkmate::check_number(x, finite = TRUE),
+    arg,
+    paste0("Give one whole number from ", field$min, " to ", field$max, " (px), or {.code NULL}."),
+    call
+  )
+  if (x != round(x) || x < field$min || x > field$max) {
+    tip_style_abort(
+      c(
+        "{.arg {arg}} is {.val {x}}, which is not a whole number from {field$min} to {field$max}.",
+        i = tip_escape(field$about)
+      ),
+      class = "hovercraft_error_style_range",
+      call = call
+    )
+  }
+  as.integer(x)
+}
+
+# How a tip enters: NULL, or one of the engine's motion words.
+tip_style_motion <- function(x, arg, call) {
+  if (is.null(x)) {
+    return(NULL)
+  }
+  tip_arg_string(x, arg, call = call)
+  known <- unlist(tip_size_field("motion")$values)
+  if (!x %in% known) {
+    tip_style_abort(
+      c(
+        "{.arg {arg}} is {.val {x}}, which is not a motion.",
+        i = paste0("The choices are ", paste0("{.val ", known, "}", collapse = ", "), ".", tip_near(x, known))
+      ),
+      class = "hovercraft_error_style_motion",
+      call = call
+    )
+  }
+  x
+}
+
+new_tip_style <- function(
+  preset = NULL,
+  theme = NULL,
+  class = NULL,
+  motion = NULL,
+  gap = NULL,
+  max_width = NULL,
+  pin_width = NULL
+) {
+  structure(
+    list(
+      preset = preset,
+      theme = theme,
+      class = class,
+      motion = motion,
+      gap = gap,
+      max_width = max_width,
+      pin_width = pin_width
+    ),
+    class = "hovercraft_style"
+  )
+}
+
+# `near` over `far`, part by part: a spec's style and the table's, where a part set nearer wins and the rest comes from
+# the table. Either may be NULL.
+tip_style_over <- function(near, far) {
+  if (is.null(near) || is.null(far)) {
+    return(near %||% far)
+  }
+  new_tip_style(
+    near$preset %||% far$preset,
+    near$theme %||% far$theme,
+    near$class %||% far$class,
+    near$motion %||% far$motion,
+    near$gap %||% far$gap,
+    near$max_width %||% far$max_width,
+    near$pin_width %||% far$pin_width
+  )
+}
+
+#' How the tips look
+#'
+#' `r lifecycle::badge("experimental")`
+#' Bundles what makes a tip look the way it does: a preset (a named look), a theme (colours, corner and font), a class
+#' on the tip box, and how it enters and how big it is. Give the result as `style =` to [tip_on()] for one tag, or to
+#' [use_hovercraft()] for the whole page.
+#' A part left out is left alone: it is inherited from the page, or from the page's own bslib variables.
+#'
+#' A value set nearer the tip wins: a tag's `style` beats the page's. A theme is merged role by role, so a tag that sets
+#' only `bg` keeps the page's `text`. A preset is replaced as a whole by the nearer one, and `"none"` clears an
+#' inherited preset. A theme beats a preset set at the same place or further out, role by role, so
+#' `tip_style("sober", theme = ...)` is sober with those roles changed; a preset set nearer the tip than a theme beats
+#' that theme.
+#'
+#' @section The class:
+#' `class` puts class names on the tip box, so your own CSS can restyle it. Give class names as a vector
+#' (`c("wide", "audit-tip")`) or as text with spaces (`"wide audit-tip"`), `""` to clear a class the page or a parent
+#' set, or `NULL` to inherit. A name has letters, digits, `-` and `_` and does not start with a digit, and must not
+#' start with `hc-tip`, which the tip's own classes use; R stops on a bad name, where the browser would only drop it
+#' with a line in its console. The nearest class wins as a whole and the classes are not added together: a tag's
+#' `class = "wide"` replaces a page's `class = "brand"`.
+#'
+#' @section Size and motion:
+#' `motion` is how a tip enters: `"fade"`, `"slide"` (it moves four pixels from its side while it fades) or `"none"`.
+#' `gap` is the space between the tag and the tip, `max_width` the widest a hint grows, and `pin_width` the widest a
+#' pinned tip grows, all in pixels and all whole numbers. R checks them against the ranges in the hovercraft tip
+#' engine's page contract, so a value outside one stops with an error that names it. A tip is also kept inside the
+#' window.
+#'
+#' They are written the way a theme is, on the page or on one tag, and a value set nearer the tip wins, one value at a
+#' time: a tag that sets only `gap` keeps the page's `motion`. They apply with a preset or without one.
+#' A reader's reduced-motion setting always wins over `"fade"` and `"slide"`; the hovercraft tip engine does this, and
+#' nothing here switches it off.
+#'
+#' There is no `delay` argument: the hovercraft tip engine reads the delay before a hint shows only from the file of a
+#' preset.
+#'
+#' @section Themes on one tag:
+#' A theme given to a tag sets the roles `bg`, `text`, `border`, `code_bg`, `radius`, `shadow` and `font`. CSS variables
+#' given as a list of names that start with `--` reach the tip only from the page, not from a tag, because a tip is
+#' drawn away from its tag.
+#'
+#' @param preset A preset name from [tip_presets()], `"none"` to clear an inherited preset, or `NULL` (the default) to
+#'   inherit. A string with `:` or `;` is not a preset: `style` is not CSS.
+#' @param ... Must be empty. It makes a misspelt argument an error.
+#' @param theme A [tip_theme()], a [bslib::bs_theme()], a named list of roles (`list(bg = "#1b3a6b")`), a named list of
+#'   CSS variables, or `NULL` (the default).
+#' @param class Class names for the tip box, `""` to clear an inherited class, or `NULL` (the default) to inherit. See
+#'   the section on the class.
+#' @param motion How a tip enters: `"fade"`, `"slide"` or `"none"`, or `NULL` (the default) to inherit. A page that sets
+#'   no motion has none. See the section on size and motion.
+#' @param gap The space between the tag and the tip, in pixels: a whole number from 0 to 24, or `NULL` (the default) to
+#'   inherit.
+#' @param max_width The widest a hint grows, in pixels: a whole number from 160 to 640, or `NULL` (the default) to
+#'   inherit. It is also kept inside the window.
+#' @param pin_width The widest a pinned tip grows, in pixels: a whole number from 240 to 720, or `NULL` (the default) to
+#'   inherit.
+#'
+#' @returns A `hovercraft_style` object, to give as `style =` to [tip_on()] or [use_hovercraft()]. Its fields are
+#'   internal; pass the object on.
+#' @family tooltips
+#' @examples
+#' tip_style("sober")
+#' tip_style("sober", theme = tip_theme(light = list(bg = "#1b3a6b", text = "#ffffff")))
+#' tip_style(class = "wide")
+#' tip_style(class = "") # clears a class set above
+#' tip_style("sober", motion = "slide", max_width = 280)
+#' use_hovercraft(style = tip_style(motion = "fade", gap = 10))
+#' tip_on(
+#'   htmltools::tags$button("Run"),
+#'   "Runs the **check**",
+#'   style = tip_style("dense", class = "audit-tip")
+#' )
+#' @export
+tip_style <- function(
+  preset = NULL,
+  ...,
+  theme = NULL,
+  class = NULL,
+  motion = NULL,
+  gap = NULL,
+  max_width = NULL,
+  pin_width = NULL
+) {
+  call <- rlang::current_env()
+  tip_check_dots(
+    ...,
+    args = c("preset", "theme", "class", "motion", "gap", "max_width", "pin_width"),
+    class = "hovercraft_error_style"
+  )
+  new_tip_style(
+    tip_style_preset(preset, "preset", call),
+    tip_as_theme(theme, call),
+    tip_style_class(class, "class", call),
+    tip_style_motion(motion, "motion", call),
+    tip_style_number(gap, "gap", call),
+    tip_style_number(max_width, "max_width", call),
+    tip_style_number(pin_width, "pin_width", call)
+  )
+}
+
+#' The presets
+#'
+#' Lists the presets the hovercraft tip engine ships, to give as `style =` to [tip_on()] and [use_hovercraft()], or as
+#' the first argument of [tip_style()]. The name of a preset is stable; its values may be tuned between releases.
+#'
+#' @returns A data frame with one row for each preset and the columns `name`, `label` (a person's name for it) and
+#'   `about` (one sentence on what it is for).
+#' @family tooltips
+#' @examples
+#' tip_presets()
+#' @export
+tip_presets <- function() {
+  names <- tip_preset_names()
+  read <- function(name) jsonlite::read_json(tip_path("presets", paste0(name, ".json")))
+  files <- lapply(names, read)
+  data.frame(
+    name = names,
+    label = vapply(files, function(file) file$label, ""),
+    about = vapply(files, function(file) file$about, ""),
+    stringsAsFactors = FALSE
+  )
+}
+
+# Every accepted form of `style =` as one object: NULL, a preset name, a tip_style(), or one part of a style, read as
+# tip_style(<part>) (for now a tip_theme() or a bslib theme). A bare list is not taken: it is ambiguous once a style has
+# more parts than a theme.
+tip_as_style <- function(x, arg = "style", call = rlang::caller_env()) {
+  if (is.null(x) || inherits(x, "hovercraft_style")) {
+    return(x)
+  }
+  if (inherits(x, c("hovercraft_theme", "bs_theme"))) {
+    return(new_tip_style(theme = tip_as_theme(x, call)))
+  }
+  if (is.character(x) && !inherits(x, "AsIs")) {
+    return(new_tip_style(preset = tip_style_preset(x, arg, call)))
+  }
+  hint <- if (is.list(x) && !is.object(x)) {
+    "A list is not taken here: give {.fn tip_theme} the roles, or {.code tip_style(theme = list(...))}."
+  } else {
+    "It takes {.code NULL}, a preset name, a {.fn tip_style}, or one part of a style such as a {.fn tip_theme}."
+  }
+  tip_style_abort(c("{.arg {arg}} is not a style: {.obj_type_friendly {x}}.", i = hint), call = call)
+}
+
+# The tag marker a tag's theme is scoped to, and the hash of the theme that names it.
+tip_theme_attribute <- function() paste0("data-", tip_names()$prefix, "-theme")
+
+# The size and motion settings as CSS variables on `scope`, which the engine reads from the page or from the tag, as it
+# reads a theme: the variable is `--<prefix>-tip-<name>`, with the name the engine's preset field maps to. A number is
+# in px. NULL settings write nothing, so a tag that sets only `gap` keeps the page's `motion`.
+tip_size_css <- function(style, scope) {
+  set <- Filter(Negate(is.null), style[tip_size_fields])
+  if (!length(set)) {
+    return("")
+  }
+  prefix <- sub("^data-", "", tip_names()$attribute)
+  lines <- vapply(
+    names(set),
+    function(name) {
+      field <- tip_size_field(name)
+      value <- if (identical(field$type, "integer")) paste0(set[[name]], "px") else set[[name]]
+      sprintf("  --%s-%s: %s;", prefix, field$maps_to, value)
+    },
+    ""
+  )
+  sprintf("%s {\n%s\n}\n", scope, paste(lines, collapse = "\n"))
+}
+
+# A page's style: its theme as CSS on `body`, and its preset and class as the engine's own attributes on the page,
+# set by the runtime script from data. The engine reads a preset from the attribute before its settings. Its own
+# dependency, not part of the engine's, so that the plain engine dependency every tag attaches can never replace it.
+# NULL when the style sets nothing.
+tip_style_page <- function(style) {
+  css <- paste0(if (is.null(style$theme)) "" else tip_theme_css(style$theme, "body"), tip_size_css(style, "body"))
+  set <- c(
+    stats::setNames(list(style$preset), tip_attribute("preset")),
+    stats::setNames(list(style$class), tip_attribute("class"))
+  )
+  set <- Filter(Negate(is.null), set)
+  if (!nzchar(css) && !length(set)) {
+    return(NULL)
+  }
+  tip_gen_dependency("hovercraft-style", css, if (length(set)) list(list(op = "page", attributes = set)))
+}
+
+# A style given to one tag, one tip or one table target cannot hold a list of CSS variables: a tip is drawn away from
+# its tag, so only the page's variables reach it.
+tip_check_style_tokens <- function(style, call = rlang::caller_env()) {
+  if (length(style$theme$tokens)) {
+    tip_abort(
+      c(
+        "A style given to one tag cannot hold a list of CSS variables: {.val {names(style$theme$tokens)}}.",
+        i = "Give {.fn tip_theme} roles instead, such as {.code tip_theme(light = list(radius = 8))}.",
+        i = "A list of CSS variables is for the whole page: give it to {.fn use_hovercraft}."
+      ),
+      class = "hovercraft_error_style",
+      call = call
+    )
+  }
+  invisible()
+}
+
+# A tag's style: the attributes to write on the tag, and the dependencies they need. The preset and class are the
+# engine's attributes; a theme is a marker on the tag, named by a hash of the theme, with its CSS in a dependency of
+# that name, so two tags with one theme share it.
+tip_style_tag <- function(style, call = rlang::caller_env()) {
+  attribs <- list()
+  deps <- list()
+  if (is.null(style)) {
+    return(list(attribs = attribs, deps = deps))
+  }
+  tip_check_style_tokens(style, call)
+  attribs[[tip_attribute("preset")]] <- style$preset
+  attribs[[tip_attribute("class")]] <- style$class
+  # A tag's theme and its size and motion settings share one marker, named by a hash of them all.
+  set <- list(theme = style$theme, size = style[tip_size_fields])
+  if (!is.null(style$theme) || any(lengths(set$size))) {
+    hash <- substr(rlang::hash(set), 1L, 12L)
+    marker <- tip_theme_attribute()
+    scope <- sprintf("[%s=\"%s\"]", marker, hash)
+    css <- paste0(if (is.null(style$theme)) "" else tip_theme_css(style$theme, scope), tip_size_css(style, scope))
+    if (nzchar(css)) {
+      attribs[[marker]] <- hash
+      deps <- list(tip_gen_dependency(paste0("hovercraft-theme-", hash), css))
+    }
+  }
+  list(attribs = attribs, deps = deps)
+}
+
+#' @export
+format.hovercraft_style <- function(x, ...) {
+  args <- c(
+    if (!is.null(x$preset)) encodeString(x$preset, quote = "\""),
+    if (!is.null(x$theme)) paste0("theme = ", format(x$theme)),
+    if (!is.null(x$class)) paste0("class = ", encodeString(x$class, quote = "\"")),
+    if (!is.null(x$motion)) paste0("motion = ", encodeString(x$motion, quote = "\"")),
+    if (!is.null(x$gap)) paste0("gap = ", x$gap),
+    if (!is.null(x$max_width)) paste0("max_width = ", x$max_width),
+    if (!is.null(x$pin_width)) paste0("pin_width = ", x$pin_width)
+  )
+  paste0("tip_style(", paste(args, collapse = ", "), ")")
+}
+
+#' @export
+print.hovercraft_style <- function(x, ...) {
+  cli::cat_line(format(x))
+  invisible(x)
+}
